@@ -48,8 +48,10 @@ def list_catalogue(statuses=None):
                                COUNT(inventory.id)
                                FROM catalogue
                                LEFT JOIN inventory ON inventory.catalogue_id = catalogue.id
-                               GROUP BY catalogue.id'''
+                               GROUP BY catalogue.id
+                               ORDER BY catalogue.brand_name, catalogue.yarn_name, catalogue.colour_id'''
                                       ).fetchall()
+
         else:
             placeholders = make_placeholders(statuses)
             rows = connection.execute(f''' SELECT catalogue.brand_name, catalogue.yarn_name, catalogue.colour_id,
@@ -57,7 +59,8 @@ def list_catalogue(statuses=None):
                                 FROM catalogue
                                 JOIN inventory ON inventory.catalogue_id = catalogue.id
                                 WHERE inventory.status IN ({placeholders})
-                                GROUP BY catalogue.id''',
+                                GROUP BY catalogue.id
+                                ORDER BY catalogue.brand_name, catalogue.yarn_name, catalogue.colour_id''',
                                       statuses
                                       ).fetchall()
     finally:

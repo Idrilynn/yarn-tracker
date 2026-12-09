@@ -1,15 +1,6 @@
 import pytest
-import utils
-from database import create_tables
 from catalogue import add_catalogue_item
 from inventory import add_inventory_item
-
-
-@pytest.fixture
-def empty_db(tmp_path, monkeypatch):
-    # base vide dans un dossier temporaire, jetée après le test
-    monkeypatch.setattr(utils, 'DB_PATH', tmp_path / 'test.db')
-    create_tables()
 
 
 def test_add_inventory_item_returns_id(empty_db):
@@ -44,6 +35,7 @@ def test_add_inventory_item_accepts_duplicate_with_confirm(empty_db):
     item_id_2 = add_inventory_item('Scheepjes', 'Catona', '162', 51.3, added_at='2026-11-27', confirm=True)
     assert item_id_1 != item_id_2
 
+
 def test_add_inventory_item_accepts_other_dye_lot(empty_db):
     # un doublon sans confirm=True est accepté si les numéros de bain sont différents
     add_catalogue_item(None, 'Scheepjes', 'Catona', 125, 50, 'fingering', '162',
@@ -51,6 +43,7 @@ def test_add_inventory_item_accepts_other_dye_lot(empty_db):
     item_id_1 = add_inventory_item('Scheepjes', 'Catona', '162', 51.3, added_at='2026-11-27', dye_lot='123')
     item_id_2 = add_inventory_item('Scheepjes', 'Catona', '162', 51.3, added_at='2026-11-27', dye_lot='125')
     assert item_id_1 != item_id_2
+
 
 @pytest.mark.parametrize('weight', ['lourd', 0, -5])
 def test_add_inventory_item_refuses_wrong_weight(empty_db, weight):

@@ -1,16 +1,7 @@
 import pytest
-import utils
 import sqlite3
-from database import create_tables
 from catalogue import add_catalogue_item, list_catalogue
 from inventory import add_inventory_item
-
-
-@pytest.fixture
-def empty_db(tmp_path, monkeypatch):
-    # base vide dans un dossier temporaire, jetée après le test
-    monkeypatch.setattr(utils, 'DB_PATH', tmp_path / 'test.db')
-    create_tables()
 
 
 def test_add_catalogue_item_returns_id(empty_db):
@@ -73,6 +64,7 @@ def test_add_catalogue_item_refuses_wrong_length(empty_db, length):
         add_catalogue_item(None, 'Drops', 'Safran', length, 50, None, '99',
                            'solid', 'rouge', None, None, None, None)
 
+
 @pytest.mark.parametrize('brand', ['', '     ', None])
 def test_add_catalogue_item_refuses_no_brand(empty_db, brand):
     # la marque est mal renseignée
@@ -80,9 +72,21 @@ def test_add_catalogue_item_refuses_no_brand(empty_db, brand):
         add_catalogue_item(None, brand, 'Safran', 160, 50, None, '99',
                            'solid', 'rouge', None, None, None, None)
 
+
 @pytest.mark.parametrize('yarn', ['', '     ', None])
 def test_add_catalogue_item_refuses_no_yarn(empty_db, yarn):
     # la gamme est mal renseignée
     with pytest.raises(ValueError):
         add_catalogue_item(None, 'Drops', yarn, 160, 50, None, '99',
                            'solid', 'rouge', None, None, None, None)
+
+
+def test_catalogue_order_by(empty_db):
+    add_catalogue_item(None, 'Scheepjes', 'Catona', 125, 50, None, '395',
+                       'solid', 'green', None, None, None, None)
+    add_catalogue_item(None, 'Drops', 'Safran', 160, 50, None, '99',
+                       'solid', 'rouge', None, None, None, None)
+    rows = list_catalogue()
+
+    assert rows[0][0] == 'Drops'
+    assert rows[1][0] == 'Scheepjes'
